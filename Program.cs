@@ -36,7 +36,7 @@ public class Patient
 }
 
 // Custom Stack ADT
-// LIFO    (Last In First Out)
+//LIFO (LAST IN FIRST OUT) DATA STRUCTURE
 public class CustomStack
 {
     private string[] items;
@@ -89,11 +89,69 @@ public class CustomStack
 }
 
 //CUSTOM PRIORITY QUEUE ADT
-public class CustomPriorityQueue
+//FIFO (FIRST IN FIRST OUT) DATA STRUCTURE
+public class CustomQueue
 {
     private Patient[] items;
-    private int[] priorities;
+    private int front;
+    private int rear;
     private int count;
+    public CustomQueue(int capacity)
+    {
+        items = new Patient[capacity];
+        front = 0;
+        rear = -1;
+        count = 0;
+    }
+    public bool IsEmpty()
+    {
+        return count == 0;
+    }
+    public bool Enqueue(Patient patient)
+    {
+        if (count == items.Length)
+            return false;
+        rear = (rear + 1) % items.Length;
+        items[rear] = patient;
+        count++;
+        return true;
+    }
+    public Patient Dequeue()
+    {
+       if(IsEmpty())
+            return null;
+        Patient patient = items[front];
+        front = (front + 1) % items.Length;
+        count--;
+        if(count == 0)
+        {
+            front = 0;
+            rear = -1;
+        }
+        return patient;
+    }
+    public void DisplayQueue()
+    {
+        if (IsEmpty())
+        {
+            Console.WriteLine("Consultation Queue is empty.");
+            return;
+        }
+        Console.WriteLine("\nConsultation Queue:");
+        for (int i = 0; i < count; i++)
+        {
+            int index = (front + i) % items.Length;
+            Console.WriteLine(items[index]);
+        }
+    }
+}
+//CUSTOM PRIORITY QUEUE ADT
+//HIGHER PRIORITY PATIENTS IS PROCESSED FIRST
+public class CustomPriorityQueue
+{
+    public Patient[] items;
+    public int[] priorities;
+    public int count;
 
     public CustomPriorityQueue(int capacity)
     {
@@ -107,11 +165,9 @@ public class CustomPriorityQueue
     }
     public bool Enqueue(Patient patient, int priority)
     {
-        if(count == items.Length)
+        if (count == items.Length)
             return false;
-        
         int position = count;
-
         while (position > 0 && priorities[position - 1] < priority)
         {
             items[position] = items[position - 1];
@@ -128,7 +184,7 @@ public class CustomPriorityQueue
         if (IsEmpty())
             return null;
         Patient patient = items[0];
-        for (int i = 1; i < count; i++)
+        for(int i = 1; i < count; i++)
         {
             items[i - 1] = items[i];
             priorities[i - 1] = priorities[i];
@@ -137,19 +193,117 @@ public class CustomPriorityQueue
         items[count] = null;
         priorities[count] = 0;
         return patient;
+
     }
-    public void Display()
+    public void DisplayQueue()
     {
         if (IsEmpty())
         {
-            Console.WriteLine("No Emergency Patient Waiting.");
+            Console.WriteLine("No emergency patients is waiting.");
             return;
         }
-        Console.WriteLine("\nEMEREGENCY TRIAGE:");
-        for(int i = 0; i < count; i++)
+        Console.WriteLine("\nEMERGENCY TRIAGE");
+        for (int i = 0; i < count; i++)
         {
-            Console.WriteLine(items[i] + " - Priority " + priorities[i]);
+            Console.WriteLine(items[i]);
+        }
+    }
+}
+//CUSTOM SET ADT 
+public class CustomSet
+{
+    private string[] items;
+    private int count;
+
+    public CustomSet(int capacity)
+    {
+        items = new string[capacity];
+        count = 0;
+    }
+    public bool Contains(string value)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (items[i] == value)
+                return true;
         }
 
+        return false;
+
+    }
+    public bool Add(string value)
+    {
+        if (Contains(value) || count == items.Length)
+            return false;
+
+        items[count] = value;
+        count++;
+
+        return true;
+    }
+    public bool Remove(string value)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if(items[i] == value)
+            {
+                items[i] = items[count - 1];
+                items[count - 1] = null;    
+                count--;
+
+                return true;
+            }
+        }
+
+        return false;
+
+    }
+    public CustomSet Union(CustomSet other)
+    {
+        CustomSet result = new CustomSet(items.Length + other.items.Length);
+        for (int i = 0; i < count; i++)
+        
+            result.Add(items[i]);
+        for (int i = 0; i < other.count; i++)
+            result.Add(other.items[i]);
+        
+        return result;
+    }
+    public CustomSet Intersection(CustomSet other)
+    {
+        CustomSet result = new CustomSet(items.Length);
+
+        for (int i = 0; i < count; i++)
+        {
+            if (other.Contains(items[i]))
+                result.Add(items[i]);
+        }
+        return result;
+    }
+    public CustomSet Difference(CustomSet other)
+    {
+        CustomSet result = new CustomSet(items.Length);
+
+        for (int i = 0; i < count; i++)
+        {
+            if (!other.Contains(items[i]))
+                result.Add(items[i]);
+        }
+
+        return result;
+
+    }
+    public void Display()
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Set is empty.");
+            return;
+        }
+        
+        for (int i = 0; i < count; i++)
+        {
+            Console.WriteLine("- " + items[i]);
+        }
     }
 }
