@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.Contracts;
 namespace HospitalEmergencyRoomSystem;
 
 // PATIENT CLASS   
@@ -384,3 +385,99 @@ public class CustomMap
         }
     }
 }
+//==============
+//MAIN PROGRAM
+//==============
+internal class Program
+{
+   
+        static CustomStack history = new CustomStack(100);
+        static CustomQueue consultationQueue = new CustomQueue(100);
+        static CustomPriorityQueue emergencyQueue = new CustomPriorityQueue(100);
+        static CustomSet patientSet = new CustomSet(100);
+        static CustomMap patientMap = new CustomMap(211);
+    
+    static void Main(string[] args)
+    {
+        bool running = true;
+
+        while(running)
+        {
+            Console.WriteLine("\n================================");
+            Console.WriteLine(" HOSPITAL EMERGENCY ROOM SYSTEM");
+            Console.WriteLine("================================");
+            Console.WriteLine("1. Register Patient");
+            Console.WriteLine("2. View All Patient");
+            Console.WriteLine("3. Search Patient");
+            Console.WriteLine("4. Add Patient to Emergency Triage");
+            Console.WriteLine("5. Process Emergency Patient");
+            Console.WriteLine("6. Add Patient to Consultation Queue"); 
+            Console.WriteLine("7. Process Next Consultation");
+            Console.WriteLine("8. View Action History");
+            Console.WriteLine("9. Undo Last Last History Entry");
+            Console.WriteLine("10. Manage Medical License IDs");
+            Console.WriteLine("11. View Waiting Queue");
+            Console.WriteLine("12. Exit");
+            Console.Write("Enter your choice: ");
+
+            string choice = Console.ReadLine();
+
+            switch(choice)
+            {
+                case "1":
+                    RegisterPatient();
+                    break;
+
+                case "2":
+                    PatientRecords.DisplayAll();
+                    break;
+
+                case "3": 
+                    SearchPatient();
+                    break;
+
+                case "4":
+                    AddToEmergencyPatient();
+                    break;
+                case "5":
+                    ProcessEmergencyPatient();
+                    break;
+
+                case "6":
+                    AddCunsultationPatient();
+                    break;
+
+                case "7":
+                    ProcessConsultation();
+                    break;
+
+                case "8":
+                    history.Display();
+                    break;
+
+                case "9":
+                    UndoHistory();
+                    break;
+
+                case "10":
+                    ManageMedicalLicenseIDs();
+                    break;
+
+                case "11":
+                    emergencyQueue.Display();
+                    break;
+
+                case "0":
+                    running = false;
+                    Console.WriteLine("System Closed.");
+                    break;
+
+                default:
+                    Console.WriteLine("Invalid choice. Please try again.");
+                    break;
+            }
+        }
+     }   
+
+ }
+
