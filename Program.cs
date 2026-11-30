@@ -327,7 +327,7 @@ public class CustomMap
     }
     private int GetIndex(string key)
     {
-       int hast = GetHashCode() & 0x7fffffff;
+       int hast = key.GetHashCode() & 0x7fffffff;
         return hast % keys.Length;
     }
     public bool Add(string key, Patient value)
@@ -390,18 +390,18 @@ public class CustomMap
 //==============
 internal class Program
 {
-   
-        static CustomStack history = new CustomStack(100);
-        static CustomQueue consultationQueue = new CustomQueue(100);
-        static CustomPriorityQueue emergencyQueue = new CustomPriorityQueue(100);
-        static CustomSet patientSet = new CustomSet(100);
-        static CustomMap patientMap = new CustomMap(211);
-    
+
+    static CustomStack history = new CustomStack(100);
+    static CustomQueue consultationQueue = new CustomQueue(100);
+    static CustomPriorityQueue emergencyQueue = new CustomPriorityQueue(100);
+    static CustomSet patientSet = new CustomSet(100);
+    static CustomMap patientMap = new CustomMap(211);
+
     static void Main(string[] args)
     {
         bool running = true;
 
-        while(running)
+        while (running)
         {
             Console.WriteLine("\n================================");
             Console.WriteLine(" HOSPITAL EMERGENCY ROOM SYSTEM");
@@ -411,7 +411,7 @@ internal class Program
             Console.WriteLine("3. Search Patient");
             Console.WriteLine("4. Add Patient to Emergency Triage");
             Console.WriteLine("5. Process Emergency Patient");
-            Console.WriteLine("6. Add Patient to Consultation Queue"); 
+            Console.WriteLine("6. Add Patient to Consultation Queue");
             Console.WriteLine("7. Process Next Consultation");
             Console.WriteLine("8. View Action History");
             Console.WriteLine("9. Undo Last Last History Entry");
@@ -422,17 +422,17 @@ internal class Program
 
             string choice = Console.ReadLine();
 
-            switch(choice)
+            switch (choice)
             {
                 case "1":
                     RegisterPatient();
                     break;
 
                 case "2":
-                    PatientRecords.DisplayAll();
+                    patientMap.DisplayAll();
                     break;
 
-                case "3": 
+                case "3":
                     SearchPatient();
                     break;
 
@@ -452,7 +452,7 @@ internal class Program
                     break;
 
                 case "8":
-                    history.Display();
+                    history.DisplayStack();
                     break;
 
                 case "9":
@@ -460,14 +460,15 @@ internal class Program
                     break;
 
                 case "10":
-                    ManageMedicalLicenseIDs();
+                    ManageMedicalLicenseIds();
                     break;
 
                 case "11":
-                    emergencyQueue.Display();
+                    emergencyQueue.DisplayQueue();
+                    consultationQueue.DisplayQueue();
                     break;
 
-                case "0":
+                case "12":
                     running = false;
                     Console.WriteLine("System Closed.");
                     break;
@@ -477,7 +478,242 @@ internal class Program
                     break;
             }
         }
-     }   
+    }
+    // REGISTER PATIENT
+    static void RegisterPatient()
+    {
+        Console.Write("\nEnter Patient ID: ");
+        string id = Console.ReadLine()?.Trim().ToUpper();
 
- }
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            Console.WriteLine("Patient ID is required.");
+            return;
+        }
+        if (patientMap.Get(id) != null)
+        {
+            Console.WriteLine("Patient ID already exists.");
+            return;
+        }
+        Console.Write("Enter Full Name: ");
+        string name = Console.ReadLine()?.Trim();
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            Console.WriteLine("Name is required.");
+            return;
+        }
+        Console.Write("Enter Age: ");
+        if (!int.TryParse(Console.ReadLine(), out int age) || age < 0 || age > 120)
+        {
+            Console.WriteLine("Invalid age.");
+            return;
+        }
+        Console.Write("Medical Concern: ");
+        string concern = Console.ReadLine()?.Trim();
+
+        if (string.IsNullOrWhiteSpace(concern))
+        {
+            Console.WriteLine("Medical concern is required.");
+            return;
+        }
+        Console.WriteLine("Priority Levels:");
+        Console.WriteLine("1. - Non-Critical");
+        Console.WriteLine("2. - Urgent");
+        Console.WriteLine("3. - Critical");
+        Console.Write("Enter Priority Level: ");
+
+        if (!int.TryParse(Console.ReadLine(), out int priority) || priority < 1 || priority > 3)
+        {
+            Console.WriteLine("Invalid priority .");
+            return;
+        }
+
+        Patient patient = new Patient(id, name, age, concern, priority);
+
+        if (patientMap.Add(id, patient))
+        {
+            history.Push("Registered Patient: " + id);
+            Console.WriteLine("Patient successfully registered.");
+        }
+        else
+        {
+            Console.WriteLine("Patient storage is full.");
+        }
+
+    }
+    // SEARCH PATIENT
+    static void SearchPatient()
+    {
+        Console.Write("Enter Patient ID: ");
+        string id = Console.ReadLine()?.Trim().ToUpper();
+
+        Patient patient = patientMap.Get(id);
+
+        if (patient != null)
+        {
+            patient.DisplayInfo();
+        }
+        else
+        {
+            Console.WriteLine("Patient not found.");
+        }
+    }
+
+        // ADD TO EMERGENCY PRIORITY QUEUE
+        static void AddToEmergencyPatient()
+        {
+            Console.Write("Enter Patient ID: ");
+            string id = Console.ReadLine()?.Trim().ToUpper();
+            Patient patient = patientMap.Get(id);
+
+            if (patient == null)
+            {
+                Console.WriteLine("Patient not found.");
+                return;
+
+            }
+            if (emergencyQueue.Enqueue(patient, patient.PriorityLevel))
+            {
+                history.Push("Added to Emergency Triage: " + id);
+                Console.WriteLine("Patient added to emergency triage.");
+            }
+            else
+            {
+                Console.WriteLine("Emergency triage is full.");
+            }
+        }
+        //PROCESS EMERGENCY PATIENT
+        static void ProcessEmergencyPatient()
+        {
+            Patient patient = emergencyQueue.Dequeue();
+
+            if (patient == null)
+            {
+                Console.WriteLine("No emergency patients to process.");
+                return;
+            }
+            Console.WriteLine("Now attending: " + patient.FullName);
+            history.Push("Processed Emergency Patient: " + patient.PatientId);
+        }
+        // ADD TO NORMAL CONSULTATION QUEUE
+        static void AddCunsultationPatient()
+        {
+            Console.Write("Enter Patient ID: ");
+            string id = Console.ReadLine()?.Trim().ToUpper();
+
+            Patient patient = patientMap.Get(id);
+
+            if (patient == null)
+            {
+                Console.WriteLine("Patient not found.");
+                return;
+            }
+            if (consultationQueue.Enqueue(patient))
+            {
+                history.Push("Added to Consultation Queue: " + id);
+                Console.WriteLine("Patient added to consultation queue.");
+            }
+            else
+            {
+                Console.WriteLine("Consultation queue is full.");
+            }
+        }
+        //PROCESS NORMAL CONSULTATION 
+        static void ProcessConsultation()
+        {
+            Patient patient = consultationQueue.Dequeue();
+
+            if (patient == null)
+            {
+                Console.WriteLine("No patients in consultation queue.");
+                return;
+            }
+            Console.WriteLine("Next Patient: " + patient.FullName);
+            history.Push("Processed Consultation: " + patient.PatientId);
+        }
+        //UNDO LAST HISTORY ENTRY
+        static void UndoHistory()
+        {
+            string action = history.Pop();
+
+            if (action == null)
+                Console.WriteLine("No history to undo.");
+            else
+                Console.WriteLine("Undone: " + action);
+
+            Console.WriteLine("Note: This removes the history entry only. It does not reverse the actual operation.");
+
+        }
+        //MANAGE MEDICAL LICENSE SET    
+        static void ManageMedicalLicenseIds()
+        {
+            Console.WriteLine("\nMedical License Registry");
+            Console.WriteLine("1. Add License ID");
+            Console.WriteLine("2. View License IDs ");
+            Console.WriteLine("3. Demonstrate Set Operations");
+            Console.WriteLine("choice: ");
+
+            string choice = Console.ReadLine();
+
+            if (choice == "1")
+            {
+                Console.Write("Enter License ID: ");
+                string Id = Console.ReadLine()?.Trim().ToUpper();
+
+                if(string.IsNullOrWhiteSpace(Id))
+                    Console.WriteLine("License ID is required.");
+                else if(patientSet.Add(Id))
+                 
+                    Console.WriteLine("License ID added.");
+                else
+                    Console.WriteLine("Duplicate License ID or set is full.");
+            }
+            else if (choice == "2")
+            {
+                patientSet.Display();
+            }
+            else if (choice == "3")
+            {
+                DemonstrateSetOperations();
+            }
+            else
+            {
+                Console.WriteLine("Invalid choice.");
+            }
+
+        }
+        // union, intersection, difference
+        static void DemonstrateSetOperations()
+        {
+            CustomSet first = new CustomSet(100);
+            CustomSet second = new CustomSet(100);
+
+            first.Add("LIC001");
+            first.Add("LIC002");  
+            first.Add("LIC003");
+
+            second.Add("LIC002");
+            second.Add("LIC003");
+            second.Add("LIC004");
+
+            Console.WriteLine("\nFirst Set:");
+            first.Display();
+
+            Console.WriteLine("\nSecond Set: ");
+            second.Display();
+
+            Console.WriteLine("\nUnion:");
+            first.Union(second).Display();
+
+            Console.WriteLine("\nIntersection:");
+            first.Intersection(second).Display();
+
+            Console.WriteLine("\nDifference (First - Second):");
+            first.Difference(second).Display();
+        }
+    }
+
+
+
 
